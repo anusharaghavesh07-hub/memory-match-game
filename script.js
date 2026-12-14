@@ -1,6 +1,8 @@
 const symbols = ['🚀', '🎸', '🍕', '🐱', '⚡', '💎', '🌵', '🎯'];
 const board = document.getElementById('game-board');
 const movesEl = document.getElementById('moves');
+const statusEl = document.getElementById('status');
+const restartBtn = document.getElementById('restart-btn');
 
 let deck = [];
 let firstCard = null;
@@ -57,6 +59,7 @@ function checkMatch() {
     firstCard.classList.add('matched');
     secondCard.classList.add('matched');
     resetTurn();
+    checkWin();
   } else {
     lockBoard = true;
     setTimeout(() => {
@@ -67,9 +70,25 @@ function checkMatch() {
   }
 }
 
+function checkWin() {
+  const matchedCount = document.querySelectorAll('.card.matched').length;
+  if (matchedCount === deck.length) {
+    statusEl.textContent = `You cleared the board in ${moves} moves.`;
+  }
+}
+
 function resetTurn() {
   [firstCard, secondCard] = [null, null];
   lockBoard = false;
 }
 
+function restartGame() {
+  moves = 0;
+  movesEl.textContent = '0';
+  statusEl.textContent = '';
+  resetTurn();
+  createBoard();
+}
+
+restartBtn.addEventListener('click', restartGame);
 createBoard();
