@@ -1,10 +1,12 @@
 const symbols = ['🚀', '🎸', '🍕', '🐱', '⚡', '💎', '🌵', '🎯'];
 const board = document.getElementById('game-board');
+const movesEl = document.getElementById('moves');
 
 let deck = [];
 let firstCard = null;
 let secondCard = null;
 let lockBoard = false;
+let moves = 0;
 
 function shuffle(array) {
   const copy = [...array];
@@ -34,10 +36,40 @@ function handleFlip(card) {
   if (lockBoard || card === firstCard || card.classList.contains('matched')) {
     return;
   }
+
   card.classList.add('revealed');
+
   if (!firstCard) {
     firstCard = card;
+    return;
   }
+
+  secondCard = card;
+  moves += 1;
+  movesEl.textContent = moves;
+  checkMatch();
+}
+
+function checkMatch() {
+  const isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+
+  if (isMatch) {
+    firstCard.classList.add('matched');
+    secondCard.classList.add('matched');
+    resetTurn();
+  } else {
+    lockBoard = true;
+    setTimeout(() => {
+      firstCard.classList.remove('revealed');
+      secondCard.classList.remove('revealed');
+      resetTurn();
+    }, 800);
+  }
+}
+
+function resetTurn() {
+  [firstCard, secondCard] = [null, null];
+  lockBoard = false;
 }
 
 createBoard();
